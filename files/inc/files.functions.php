@@ -501,8 +501,15 @@ function cot_files_watermark($source, $target, $watermark = '', $jpegquality = 8
 
     }
 
-    imagedestroy($watermark);
-    imagedestroy($image);
+    if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+        imagedestroy($watermark);
+    }
+    unset($watermark);
+    if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+        imagedestroy($image);
+    }
+    unset($image);
+
     return $wmAdded;
 }
 
