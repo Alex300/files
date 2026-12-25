@@ -11,40 +11,82 @@ Cot::$R['files_pfs_code_addfile']   = '<a href="\'+gfile+\'" title="\'+gdesc+\'"
 Cot::$R['files_pfs_code_addpix']    = '<img src="\'+gfile+\'" alt="\'+gdesc+\'" />';
 Cot::$R['files_pfs_code_addthumb']  = '<a href="\'+gfile+\'" title="\'+gdesc+\'"><img src="\'+gthumb+\'" alt="\'+gdesc+\'" /></a>';
 
-Cot::$R['files_pfs_code_header_javascript'] = '
-	function addfile(gfile, gdesc, gname, gthumb) {
-		if (opener.CKEDITOR.instances.{$c2} != undefined) {
-			opener.CKEDITOR.instances.{$c2}.insertHtml(\'{$pfs_code_addfile}\');
-		} else {
-			insertText(opener.document, \'{$c2}\', \'{$pfs_code_addfile}\');
-		}
-		{$winclose}
-	}
-	function addthumb(gfile, gdesc, gname, gthumb) {
-		if (opener.CKEDITOR.instances.{$c2} != undefined) {
-			opener.CKEDITOR.instances.{$c2}.insertHtml(\'{$pfs_code_addthumb}\');
-		} else {
-			insertText(opener.document, \'{$c2}\', \'{$pfs_code_addthumb}\');
-		}
-		{$winclose}
-	}
-	function addpix(gfile, gdesc, gname) {
-		if (opener.CKEDITOR.instances.{$c2} != undefined) {
-			opener.CKEDITOR.instances.{$c2}.insertHtml(\'{$pfs_code_addpix}\');
-		} else {
-			insertText(opener.document, \'{$c2}\', \'{$pfs_code_addpix}\');
-		}
-		{$winclose}
-	}
-    function addgallery(fid) {
-        if (opener.CKEDITOR.instances.{$c2} != undefined) {
-            opener.CKEDITOR.instances.{$c2}.insertHtml(\'[pfs_gallery?f=\'+ fid +\']\');
-        } else {
-            insertText(opener.document, \'{$c2}\', \'[pfs_gallery?f=\'+ fid +\']\');
+if (
+    !empty($cot_plugins_enabled['ckeditor']['version'])
+    && version_compare($cot_plugins_enabled['ckeditor']['version'], '2.0.0', '<')) {
+    Cot::$R['files_pfs_code_header_javascript'] = '
+        function addfile(gfile, gdesc, gname, gthumb) {
+            if (opener.CKEDITOR.instances.{$c2} != undefined) {
+                opener.CKEDITOR.instances.{$c2}.insertHtml(\'{$pfs_code_addfile}\');
+            } else {
+                insertText(opener.document, \'{$c2}\', \'{$pfs_code_addfile}\');
+            }
+            {$winclose}
         }
-        {$winclose}
-    }';
-
+        function addthumb(gfile, gdesc, gname, gthumb) {
+            if (opener.CKEDITOR.instances.{$c2} != undefined) {
+                opener.CKEDITOR.instances.{$c2}.insertHtml(\'{$pfs_code_addthumb}\');
+            } else {
+                insertText(opener.document, \'{$c2}\', \'{$pfs_code_addthumb}\');
+            }
+            {$winclose}
+        }
+        function addpix(gfile, gdesc, gname) {
+            if (opener.CKEDITOR.instances.{$c2} != undefined) {
+                opener.CKEDITOR.instances.{$c2}.insertHtml(\'{$pfs_code_addpix}\');
+            } else {
+                insertText(opener.document, \'{$c2}\', \'{$pfs_code_addpix}\');
+            }
+            {$winclose}
+        }
+        function addgallery(fid) {
+            if (opener.CKEDITOR.instances.{$c2} != undefined) {
+                opener.CKEDITOR.instances.{$c2}.insertHtml(\'[pfs_gallery?f=\'+ fid +\']\');
+            } else {
+                insertText(opener.document, \'{$c2}\', \'[pfs_gallery?f=\'+ fid +\']\');
+            }
+            {$winclose}
+        }';
+} else {
+    Cot::$R['files_pfs_code_header_javascript'] = '
+        function addHtmlToCKEditor(editor, html) {
+            const viewFragment = editor.data.processor.toView(html);
+            const modelFragment = editor.data.toModel(viewFragment);
+            editor.model.insertContent(modelFragment, editor.model.document.selection);
+        }
+        function addfile(gfile, gdesc, gname, gthumb) {
+            if (opener.editors[\'{$c2}\'] !== undefined) {
+                addHtmlToCKEditor(opener.editors[\'{$c2}\'], \'{$pfs_code_addfile}\');
+            } else {
+                insertText(opener.document, \'{$c2}\', \'{$pfs_code_addfile}\');
+            }
+            {$winclose}
+        }
+        function addthumb(gfile, gdesc, gname, gthumb) {
+            if (opener.editors[\'{$c2}\'] !== undefined) {
+                addHtmlToCKEditor(opener.editors[\'{$c2}\'], \'{$pfs_code_addthumb}\');
+            } else {
+                insertText(opener.document, \'{$c2}\', \'{$pfs_code_addthumb}\');
+            }
+            {$winclose}
+        }
+        function addpix(gfile, gdesc, gname) {
+            if (opener.editors[\'{$c2}\'] !== undefined) {
+                addHtmlToCKEditor(opener.editors[\'{$c2}\'], \'{$pfs_code_addpix}\');
+            } else {
+                insertText(opener.document, \'{$c2}\', \'{$pfs_code_addpix}\');
+            }
+            {$winclose}
+        }
+        function addgallery(fid) {
+            if (opener.editors[\'{$c2}\'] !== undefined) {
+                addHtmlToCKEditor(opener.editors[\'{$c2}\'], \'[pfs_gallery?f=\'+ fid +\']\');
+            } else {
+                insertText(opener.document, \'{$c2}\', \'[pfs_gallery?f=\'+ fid +\']\');
+            }
+            {$winclose}
+        }';
+}
 /**
  * PFS Folder Types
  */

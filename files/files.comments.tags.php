@@ -20,17 +20,12 @@ defined('COT_CODE') or die('Wrong URL.');
 if (cot_auth('files', 'a', 'W')) {
     require_once cot_incfile('files', 'module');
 
-    if (cot_get_caller() === 'comments.functions') {
-        $formName = 'newcomment';
-        $inputName = 'rtext';
-    } else {
-        $formName = 'comments';
-        $inputName = 'comtext';
-    }
+    $formName = 'comment-form';
+    $inputName = 'comment_text';
 
     $t->assign([
-        'COMMENTS_FORM_PFS' => cot_filesBuildPfs(Cot::$usr['id'], $formName, $inputName, Cot::$L['Mypfs'], Cot::$sys['parser']),
-        'COMMENTS_FORM_SFS' => (cot_auth('files', 'a', 'A'))
+        'COMMENT_FORM_PFS' => cot_filesBuildPfs(Cot::$usr['id'], $formName, $inputName, Cot::$L['Mypfs'], Cot::$sys['parser']),
+        'COMMENT_FORM_SFS' => (cot_auth('files', 'a', 'A'))
             ? cot_filesBuildPfs(0, $formName, $inputName, Cot::$L['SFS'], Cot::$sys['parser'])
             : '',
     ]);

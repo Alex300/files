@@ -260,30 +260,34 @@ class PfsController
                 $hidden .= cot_inputbox('hidden', 'c1', $c1).cot_inputbox('hidden', 'c2', $c2).
                     cot_inputbox('hidden', 'parser', $parser);
             }
-            $t->assign(array(
+            $t->assign([
                 'FOLDER_ADDFORM_URL'    => cot_url('files', array('m' => 'pfs', 'a' => 'editFolder')),
                 'FOLDER_ADDFORM_TITLE'  => cot_inputbox('text', 'ff_title'),
                 'FOLDER_ADDFORM_DESC'   => cot_textarea('ff_desc', '', '', ''),
                 'FOLDER_ADDFORM_PUBLIC' => cot_checkbox(true, 'ff_public', Cot::$L['files_ispublic']),
                 'FOLDER_ADDFORM_ALBUM'  => cot_checkbox(true, 'ff_album',  Cot::$L['files_isgallery']),
                 'FOLDER_ADDFORM_HIDDEN' => $hidden,
-            ));
+            ]);
             $t->parse('MAIN.FOLDER_NEWFORM');
 
-            if($pgf > 1) Cot::$out['subtitle'] .= " (".Cot::$L['Page']." {$pgf})";
+            if ($pgf > 1) {
+                Cot::$out['subtitle'] .= " (" . Cot::$L['Page'] . " {$pgf})";
+            }
 
         } else {
-            if ($folder) $t->assign(files_models_Folder::generateTags($folder, 'FOLDER_', $urlParams));
+            if ($folder) {
+                $t->assign(files_models_Folder::generateTags($folder, 'FOLDER_', $urlParams));
+            }
         }
 
         if ($standalone) {
             $outHeaderFooter = false;
 
-            if ($c1 == 'pageform' && $c2 == 'rpageurl'){
+            if ($c1 === 'pageform' && $c2 === 'rpageurl'){
                 $pfs_code_addfile = "' + gfile + '";
                 $pfs_code_addthumb = "' + gthumb +'";
                 $pfs_code_addpix = "' + gfile + '";
-            }else{
+            } else {
                 $pfs_code_addfile = cot_rc('files_pfs_code_addfile');
                 $pfs_code_addthumb = cot_rc('files_pfs_code_addthumb');
                 $pfs_code_addpix = cot_rc('files_pfs_code_addpix');
@@ -293,33 +297,41 @@ class PfsController
             cot_sendheaders();
 
             $html = Resources::render();
-            if (!isset(Cot::$out['head_head'])) Cot::$out['head_head'] = '';
-            if (!empty($html)) Cot::$out['head_head'] = $html.Cot::$out['head_head'];
+            if (!isset(Cot::$out['head_head'])) {
+                Cot::$out['head_head'] = '';
+            }
+            if (!empty($html)) {
+                Cot::$out['head_head'] = $html . Cot::$out['head_head'];
+            }
 
             $html = Resources::renderFooter();
-            if (!isset(Cot::$out['footer_rc'])) Cot::$out['footer_rc'] = '';
-            if (!empty($html)) Cot::$out['footer_rc'] = $html . Cot::$out['footer_rc'];
+            if (!isset(Cot::$out['footer_rc'])) {
+                Cot::$out['footer_rc'] = '';
+            }
+            if (!empty($html)) {
+                Cot::$out['footer_rc'] = $html . Cot::$out['footer_rc'];
+            }
 
-            $t->assign(array(
+            $t->assign([
                 'PFS_HEAD' => Cot::$out['head_head'],
                 'PFS_HEADER_JAVASCRIPT' => cot_rc('files_pfs_code_header_javascript',
-                        array('c2'=>$c2,
+                        [
+                            'c2' => $c2,
                             'pfs_code_addthumb' => $pfs_code_addthumb,
                             'pfs_code_addpix'   => $pfs_code_addpix,
                             'pfs_code_addfile'  => $pfs_code_addfile,
-                            'winclose'          => $winclose
-                        )),
+                            'winclose'          => $winclose,
+                        ]),
                 'PFS_C1' => $c1,
                 'PFS_C2' => $c2,
-                'FOOTER_RC' => Cot::$out['footer_rc']
-            ));
+                'FOOTER_RC' => Cot::$out['footer_rc'],
+            ]);
 
             $t->parse('MAIN.STANDALONE_HEADER');
             $t->parse('MAIN.STANDALONE_FOOTER');
 
             /* === Hook === */
-            foreach (cot_getextplugins('files.pfs.standalone') as $pl)
-            {
+            foreach (cot_getextplugins('files.pfs.standalone') as $pl) {
                 include $pl;
             }
             /* ===== */
